@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>ETAPA // Vračev Gaj</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Etapa">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#08080a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#08080a;
+    --bg-2:#141317;
+    --bg-3:#1b1a1f;
+    --red:#FF2E4D;
+    --red-2:#B8102A;
+    --red-glow:rgba(255,46,77,0.55);
+    --green:#39FF88;
+    --green-glow:rgba(57,255,136,0.5);
+    --text:#F3F1EF;
+    --text-soft:#8b8890;
+    --line:rgba(255,46,77,0.18);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    font-family:'Inter',sans-serif;
+    color:var(--text);
+    -webkit-tap-highlight-color:transparent;
+  }
+  #app{
+    max-width:480px;
+    margin:0 auto;
+    min-height:100vh;
+    background:
+      radial-gradient(ellipse 420px 260px at 15% 0%, rgba(255,46,77,0.16), transparent 60%),
+      radial-gradient(ellipse 380px 300px at 100% 15%, rgba(255,46,77,0.10), transparent 65%),
+      var(--bg);
+    padding-bottom:86px;
+    position:relative;
+  }
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  .display{font-family:'Big Shoulders Display',sans-serif; font-weight:900; letter-spacing:0.01em;}
+
+  /* ---------- HERO ---------- */
+  .hero{padding:20px 18px 6px;}
+  .hero-top{display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;}
+  .hero-eyebrow{font-size:11px; letter-spacing:0.16em; text-transform:uppercase; color:var(--red); text-shadow:0 0 10px var(--red-glow); font-weight:600;}
+  .gear-btn{background:var(--bg-3); border:1px solid var(--line); color:var(--text); font-size:16px; padding:8px 10px; border-radius:8px;}
+
+  .ring-block{display:flex; align-items:center; gap:18px;}
+  .ring-wrap{position:relative; width:132px; height:132px; flex-shrink:0;}
+  .ring-svg{width:132px; height:132px; filter:drop-shadow(0 0 6px var(--red-glow));}
+  .ring-center{
+    position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  }
+  .ring-center .day{font-size:30px; line-height:1; text-shadow:0 0 14px var(--red-glow);}
+  .ring-center .of{font-size:11px; color:var(--text-soft); margin-top:2px;}
+  .ring-side{flex:1;}
+  .ring-side .metric{margin-bottom:10px;}
+  .ring-side .val{font-size:20px; font-weight:700; text-shadow:0 0 10px var(--red-glow);}
+  .ring-side .lab{font-size:10.5px; color:var(--text-soft); text-transform:uppercase; letter-spacing:0.06em;}
+
+  /* ---------- SECTIONS ---------- */
+  .section{padding:14px 16px 0;}
+  .card{
+    background:var(--bg-2);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:16px;
+    margin-bottom:14px;
+    box-shadow:0 0 24px rgba(255,46,77,0.06);
+  }
+  .card-title{
+    font-size:11px; text-transform:uppercase; letter-spacing:0.12em;
+    color:var(--red); margin-bottom:12px; font-weight:700; text-shadow:0 0 8px var(--red-glow);
+  }
+
+  .stats-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .stat{background:var(--bg-3); border:1px solid var(--line); border-radius:10px; padding:11px 12px;}
+  .stat .val{font-size:21px; font-weight:700;}
+  .stat .lab{font-size:10.5px; color:var(--text-soft); margin-top:3px; text-transform:uppercase; letter-spacing:0.04em;}
+  .stat.green .val{color:var(--green); text-shadow:0 0 10px var(--green-glow);}
+  .stat.red .val{color:var(--red); text-shadow:0 0 10px var(--red-glow);}
+
+  .progress-goal{font-size:12px; color:var(--text-soft); margin-bottom:8px;}
+  .progress-track{
+    height:12px; background:var(--bg-3); border:1px solid var(--line); border-radius:7px; overflow:hidden;
+  }
+  .progress-fill{
+    height:100%; background:linear-gradient(90deg, var(--red-2), var(--red));
+    box-shadow:0 0 12px var(--red-glow); border-radius:7px; transition:width 0.4s ease;
+  }
+  .progress-pct{font-size:12px; margin-top:6px; color:var(--text-soft); text-align:right;}
+
+  .body-est{
+    display:flex; justify-content:space-between; align-items:baseline;
+    margin-top:14px; padding-top:14px; border-top:1px solid var(--line);
+  }
+  .body-est .n{font-size:18px; font-weight:700; text-shadow:0 0 8px var(--red-glow);}
+  .body-est .l{font-size:10.5px; color:var(--text-soft); text-transform:uppercase;}
+
+  /* form */
+  .form-row{margin-bottom:12px;}
+  .form-label{font-size:11.5px; color:var(--text-soft); margin-bottom:5px; display:block; font-weight:500; text-transform:uppercase; letter-spacing:0.03em;}
+  .input{
+    width:100%; padding:11px 12px; border-radius:9px; border:1.5px solid var(--line);
+    font-size:16px; font-family:'IBM Plex Mono',monospace; background:var(--bg-3); color:var(--text);
+  }
+  .input::placeholder{color:#55525a;}
+  .input:focus{outline:none; border-color:var(--red); box-shadow:0 0 0 3px rgba(255,46,77,0.15);}
+  .row-2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .row-add{display:grid; grid-template-columns:1fr 88px 60px; gap:8px; align-items:end;}
+  .checkbox-row{display:flex; align-items:center; gap:10px; padding:8px 2px 14px;}
+  .checkbox-row input[type=checkbox]{width:20px; height:20px; accent-color:var(--red);}
+  .checkbox-row label{font-size:14px; font-weight:500;}
+  #treningNoteWrap{margin-top:-6px; margin-bottom:12px; display:none;}
+  #treningNoteWrap.show{display:block;}
+
+  .btn{
+    padding:12px; border-radius:10px; border:none; font-size:14px; font-weight:700;
+    font-family:'Inter',sans-serif; cursor:pointer;
+  }
+  .btn-primary{
+    background:linear-gradient(180deg, var(--red), var(--red-2)); color:#fff;
+    box-shadow:0 0 16px var(--red-glow); width:100%;
+  }
+  .btn-secondary{background:transparent; color:var(--text-soft); border:1.5px solid var(--line); width:100%;}
+  .btn-danger{background:transparent; color:var(--red); border:1.5px solid var(--red); width:100%;}
+  .btn-add{background:var(--bg-3); color:var(--red); border:1.5px solid var(--red); font-family:'IBM Plex Mono',monospace;}
+  .btn-row{display:flex; gap:8px;}
+  .btn-row .btn{flex:1;}
+
+  .meal-list{margin-bottom:10px;}
+  .meal-chip{
+    display:flex; justify-content:space-between; align-items:center;
+    background:var(--bg-3); border:1px solid var(--line); border-radius:9px;
+    padding:9px 12px; margin-bottom:7px;
+  }
+  .meal-chip .mname{font-size:13.5px;}
+  .meal-chip .mkcal{font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--red); margin-right:10px; text-shadow:0 0 6px var(--red-glow);}
+  .meal-chip button{background:none; border:none; color:var(--text-soft); font-size:16px; padding:0 4px; cursor:pointer;}
+  .meal-total{font-size:12.5px; color:var(--text-soft); text-align:right; margin:2px 2px 14px;}
+  .meal-total b{color:var(--text); font-family:'IBM Plex Mono',monospace;}
+
+  .today-tag{
+    display:inline-block; font-size:10px; text-transform:uppercase; letter-spacing:0.1em;
+    background:var(--red); color:#fff; padding:4px 9px; border-radius:20px; margin-bottom:12px;
+    box-shadow:0 0 10px var(--red-glow); font-weight:700;
+  }
+  .editing-tag{background:var(--bg-3); color:var(--red); border:1px solid var(--red);}
+
+  /* history */
+  .marker{display:flex; gap:12px; padding:12px 4px; border-bottom:1px solid var(--line);}
+  .marker:last-child{border-bottom:none;}
+  .marker-dot-wrap{display:flex; flex-direction:column; align-items:center; padding-top:3px;}
+  .marker-dot{width:10px; height:10px; border-radius:50%; background:var(--text-soft); flex-shrink:0;}
+  .marker-dot.green{background:var(--green); box-shadow:0 0 8px var(--green-glow);}
+  .marker-dot.red{background:var(--red); box-shadow:0 0 8px var(--red-glow);}
+  .marker-line{width:2px; flex:1; background:var(--line); margin-top:4px;}
+  .marker-body{flex:1;}
+  .marker-date{font-size:13px; font-weight:700;}
+  .marker-stats{font-size:12px; color:var(--text-soft); margin-top:3px; line-height:1.5;}
+  .marker-meals{font-size:11.5px; color:#6f6c74; margin-top:2px;}
+  .marker-actions{display:flex; gap:14px; margin-top:7px;}
+  .marker-actions button{background:none; border:none; padding:0; font-size:12px; color:var(--text-soft); text-decoration:underline; cursor:pointer;}
+  .empty-hint{font-size:13px; color:var(--text-soft); text-align:center; padding:20px 10px;}
+
+  /* modal */
+  .modal-overlay{position:fixed; inset:0; background:rgba(0,0,0,0.7); display:none; align-items:flex-end; justify-content:center; z-index:50;}
+  .modal-overlay.show{display:flex;}
+  .modal{background:var(--bg-2); border:1px solid var(--line); width:100%; max-width:480px; border-radius:18px 18px 0 0; padding:20px; max-height:85vh; overflow-y:auto; box-shadow:0 0 40px rgba(255,46,77,0.15);}
+  .modal-title{font-size:18px; font-weight:700; margin-bottom:14px; text-shadow:0 0 10px var(--red-glow);}
+  .confirm-row{display:flex; align-items:center; justify-content:space-between; gap:10px; background:rgba(255,46,77,0.08); border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin-top:8px;}
+  .confirm-row span{font-size:13px;}
+
+  .toast{
+    position:fixed; bottom:18px; left:50%; transform:translateX(-50%);
+    background:var(--bg-3); border:1px solid var(--red); color:var(--text); padding:10px 18px; border-radius:30px;
+    font-size:13px; z-index:100; opacity:0; pointer-events:none; transition:opacity 0.25s ease;
+    box-shadow:0 0 16px var(--red-glow);
+  }
+  .toast.show{opacity:1;}
+
+  .journal-input{
+    min-height:90px; resize:vertical; font-family:'Inter',sans-serif; font-size:14.5px; line-height:1.5;
+    border-left:2.5px solid var(--red);
+  }
+  .marker-note{
+    font-size:12px; color:#b9b6be; font-style:italic; margin-top:4px; line-height:1.4;
+    border-left:2px solid var(--line); padding-left:8px;
+  }
+
+  @keyframes fadeInUp{
+    from{opacity:0; transform:translateY(10px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+  .card{animation:fadeInUp 0.45s ease both;}
+  .section .card:nth-child(1){animation-delay:0.02s;}
+  .section .card:nth-child(2){animation-delay:0.08s;}
+  .section .card:nth-child(3){animation-delay:0.14s;}
+
+  @keyframes pulseGlow{
+    0%,100%{filter:drop-shadow(0 0 6px var(--red-glow));}
+    50%{filter:drop-shadow(0 0 12px var(--red-glow));}
+  }
+  .ring-svg{animation:pulseGlow 2.8s ease-in-out infinite;}
+
+  .btn, .gear-btn{transition:transform 0.12s ease, box-shadow 0.12s ease; -webkit-tap-highlight-color:transparent;}
+  .btn:active, .gear-btn:active{transform:scale(0.96);}
+  .btn-add:active{background:rgba(255,46,77,0.12);}
+  .meal-chip{transition:background 0.15s ease;}
+  .stat, .meal-chip{transition:transform 0.15s ease;}
+
+  .morning-progress-wrap{margin-bottom:14px;}
+  .morning-counter{font-size:12px; color:var(--text-soft); text-align:right; margin-top:6px;}
+  .morning-item{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:10px 2px; border-bottom:1px solid var(--line);
+  }
+  .morning-item:last-of-type{border-bottom:none; margin-bottom:4px;}
+  .morning-item-label{font-size:14px;}
+  .morning-item input[type=checkbox]{width:21px; height:21px; accent-color:var(--red);}
+
+  .habit-row{display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;}
+  .habit-label{font-size:12.5px;}
+  .habit-pct{font-size:12px; color:var(--text-soft);}
+  .habit-track{height:6px; margin-bottom:10px;}
+  .habit-track .progress-fill{background:linear-gradient(90deg, var(--red-2), var(--green)); box-shadow:none;}
+  .progress-fill.low{background:linear-gradient(90deg, #4a1620, var(--red));}
+
+  .exercise-part{margin-top:16px; padding-top:14px; border-top:1px solid var(--line);}
+  .exercise-part:first-of-type{margin-top:14px;}
+  .exercise-part-title{font-size:13px; font-weight:700; color:var(--red); text-shadow:0 0 8px var(--red-glow); margin-bottom:8px;}
+  .exercise-cols{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  .exercise-col-title{font-size:10px; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-soft); margin-bottom:5px;}
+  .exercise-item{font-size:12px; padding:5px 0; border-bottom:1px dashed var(--line); line-height:1.35;}
+  .exercise-item:last-child{border-bottom:none;}
+
+  .bottom-nav{
+    position:fixed; bottom:0; left:50%; transform:translateX(-50%);
+    width:100%; max-width:480px; background:var(--bg-2); border-top:1px solid var(--line);
+    display:flex; z-index:40; box-shadow:0 -6px 24px rgba(0,0,0,0.45);
+  }
+  .nav-btn{
+    flex:1; background:none; border:none; color:var(--text-soft); cursor:pointer;
+    padding:11px 4px 12px; font-size:10.5px; font-family:'Inter',sans-serif; font-weight:600;
+    display:flex; flex-direction:column; align-items:center; gap:3px; transition:color 0.15s ease;
+  }
+  .nav-btn .nav-icon{font-size:19px; line-height:1;}
+  .nav-btn.active{color:var(--red); text-shadow:0 0 8px var(--red-glow);}
+
+  .loading{color:var(--red); text-align:center; padding:80px 20px; font-family:'IBM Plex Mono',monospace; font-size:13px; text-shadow:0 0 10px var(--red-glow);}
+</style>
+</head>
+<body>
+<div id="app"><div class="loading">učitavanje…</div></div>
+
+<script>
+const STORAGE_KEY = 'banat-dnevnik';
+const DAY_MS = 86400000;
+
+function defaultState(){
+  return {
+    settings:{ startDate: todayISO(), dailyGoal: 700, startWeight: 72, startBodyFat: 20 },
+    entries:{}
+  };
+}
+
+function getTotalDays(customStart){
+  const start = new Date((customStart || state.settings.startDate)+'T00:00:00');
+  const year = start.getFullYear();
+  let target = new Date(year, 8, 1); // 1. septembar
+  if(target <= start) target = new Date(year+1, 8, 1);
+  return Math.round((target-start)/DAY_MS);
+}
+function previewTotalDays(){
+  const val = document.getElementById('s_startDate').value;
+  if(!val) return;
+  const el = document.getElementById('totalDaysPreview');
+  if(el) el.textContent = getTotalDays(val) + ' dana · do 1. septembra';
+}
+
+let state = null;
+let ui = { settingsOpen:false, editingDate:null, pendingDelete:null, confirmReset:false, currentMeals:[], currentMealsDate:null, activeTab:'home' };
+
+function todayISO(){
+  const d = new Date();
+  const off = d.getTimezoneOffset();
+  const local = new Date(d.getTime() - off*60000);
+  return local.toISOString().slice(0,10);
+}
+function fmtDateShort(iso){ const [y,m,d] = iso.split('-'); return `${d}.${m}.`; }
+function dayIndex(iso){
+  const start = new Date(state.settings.startDate+'T00:00:00');
+  const cur = new Date(iso+'T00:00:00');
+  return Math.round((cur-start)/DAY_MS) + 1;
+}
+function uid(){ return Math.random().toString(36).slice(2,9); }
+
+async function loadState(){
+  try{
+    const res = await window.storage.get(STORAGE_KEY, false);
+    state = JSON.parse(res.value);
+    if(!state.settings) state.settings = defaultState().settings;
+    if(!state.entries) state.entries = {};
+  }catch(e){
+    state = defaultState();
+    await saveState();
+  }
+  render();
+}
+async function saveState(){
+  try{
+    const res = await window.storage.set(STORAGE_KEY, JSON.stringify(state), false);
+    if(!res) showToast('Greška pri čuvanju');
+  }catch(e){ showToast('Greška pri čuvanju'); }
+}
+function showToast(msg){
+  const t = document.getElementById('toast');
+  if(!t) return;
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 1800);
+}
+
+function ensureDraftMeals(date){
+  if(ui.currentMealsDate !== date){
+    ui.currentMeals = state.entries[date]?.meals ? JSON.parse(JSON.stringify(state.entries[date].meals)) : [];
+    ui.currentMealsDate = date;
+  }
+}
+
+/* ---------- STATS ---------- */
+const MORNING_ITEMS = [
+  { id:'weight',  label:'Merenje na vagi',      icon:'⚖️' },
+  { id:'water',   label:'Čaša vode',            icon:'💧' },
+  { id:'face',    label:'Umivanje lica',        icon:'🧊' },
+  { id:'squats',  label:'40 čučnjeva',          icon:'🦵' },
+  { id:'pushups', label:'40 sklekova',          icon:'💪' },
+  { id:'situps',  label:'40 trbušnjaka',        icon:'🔥' },
+  { id:'stretch', label:'Istezanje (1 min)',    icon:'🤸' },
+  { id:'teeth',   label:'Pranje zuba',          icon:'🦷' }
+];
+
+const EVENING_ITEMS = [
+  { id:'stretch', label:'Istezanje (1 min)',     icon:'🤸' },
+  { id:'shower',  label:'Tuširanje / kupanje',   icon:'🚿' },
+  { id:'face',    label:'Umivanje lica',         icon:'🧼' },
+  { id:'cream',   label:'Krema za lice',         icon:'🧴' },
+  { id:'teeth',   label:'Pranje zuba',           icon:'🦷' },
+  { id:'water',   label:'Čaša vode',             icon:'💧' }
+];
+
+const EXERCISE_DB = [
+  { part:'Grudi', icon:'🏋️',
+    dumbbell:['Potisak bučicama u ležanju', 'Rasklapanje bučica u ležanju (flajevi)', 'Potisak bučicama uz nagib (na klupi/stolici)'],
+    bodyweight:['Sklekovi', 'Sklekovi širi stav', 'Sklekovi sa nogama podignutim (na stepeniku)'] },
+  { part:'Leđa', icon:'🎽',
+    dumbbell:['Veslanje jednom rukom', 'Veslanje pognut sa obe ruke', 'Pullover bučicom u ležanju'],
+    bodyweight:['Zgibovi (nadhvat)', 'Zgibovi širi hvat', 'Superman (leđna ekstenzija)'] },
+  { part:'Ramena', icon:'🤸',
+    dumbbell:['Potisak bučicama iznad glave', 'Bočno podizanje ruku', 'Podizanje ruku napred'],
+    bodyweight:['Pike sklekovi', 'Statički stoj na rukama uz zid', 'Shoulder taps u plank poziciji'] },
+  { part:'Ruke (biceps/triceps)', icon:'💪',
+    dumbbell:['Pregib za biceps', 'Francuski potisak iznad glave', 'Triceps kikbek pognut'],
+    bodyweight:['Uskohvatni (dijamant) sklekovi', 'Zgibovi uskim/donjim hvatom', 'Triceps zgibovi na ivici klupe'] },
+  { part:'Noge', icon:'🦵',
+    dumbbell:['Čučanj sa bučicom (goblet squat)', 'Iskoraci sa bučicama', 'Rumunski mrtvo dizanje sa bučicama'],
+    bodyweight:['Čučnjevi', 'Bugarski split čučanj', 'Skokovi iz čučnja'] },
+  { part:'Stomak', icon:'🔥',
+    dumbbell:['Ruski obrtaji sa bučicom', 'Trbušnjak sa bučicom na grudima', 'Bočni pregib sa bučicom'],
+    bodyweight:['Trbušnjaci', 'Plank', 'Podizanje nogu u ležanju'] }
+];
+
+function renderExerciseList(){
+  return EXERCISE_DB.map(g=>`
+    <div class="exercise-part">
+      <div class="exercise-part-title">${g.icon} ${g.part}</div>
+      <div class="exercise-cols">
+        <div>
+          <div class="exercise-col-title">Bućice</div>
+          ${g.dumbbell.map(x=>`<div class="exercise-item">${x}</div>`).join('')}
+        </div>
+        <div>
+          <div class="exercise-col-title">Bez opreme</div>
+          ${g.bodyweight.map(x=>`<div class="exercise-item">${x}</div>`).join('')}
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function computeStats(){
+  const entries = Object.entries(state.entries);
+  let totalKm = 0, treningDays = 0, deficitSum = 0, deficitCount = 0, cumulativeDeficit = 0;
+  let latestWeight = null, latestWeightDate = null;
+
+  entries.forEach(([date, e])=>{
+    if(e.km) totalKm += Number(e.km);
+    if(e.trening) treningDays++;
+    if(e.kcalBurned!=null && e.kcalIntake!=null && e.kcalBurned!=='' && e.kcalIntake!==''){
+      const net = Number(e.kcalBurned) - Number(e.kcalIntake);
+      deficitSum += net; deficitCount++; cumulativeDeficit += net;
+    }
+    if(e.weight){
+      if(!latestWeightDate || date > latestWeightDate){ latestWeightDate = date; latestWeight = Number(e.weight); }
+    }
+  });
+
+  const avgDeficit = deficitCount ? Math.round(deficitSum/deficitCount) : null;
+  const estFatLossKg = cumulativeDeficit / 7700;
+  const totalDays = getTotalDays();
+  const goalFatLossKg = (state.settings.dailyGoal * totalDays) / 7700;
+  const progressPct = goalFatLossKg > 0 ? Math.max(0, Math.min(100, (estFatLossKg/goalFatLossKg)*100)) : 0;
+
+  const leanMass = state.settings.startWeight * (1 - state.settings.startBodyFat/100);
+  const currentWeight = latestWeight != null ? latestWeight : (state.settings.startWeight - estFatLossKg);
+  let currentFatMass = currentWeight - leanMass;
+  if(currentFatMass < 0) currentFatMass = 0;
+  const currentBodyFatPct = currentWeight > 0 ? (currentFatMass/currentWeight)*100 : state.settings.startBodyFat;
+
+  const todayIdx = dayIndex(todayISO());
+  const elapsedDays = Math.max(0, Math.min(totalDays, todayIdx));
+  const remainingDays = Math.max(0, totalDays - elapsedDays);
+
+  return { totalKm, treningDays, avgDeficit, estFatLossKg, goalFatLossKg, progressPct,
+           currentWeight, currentBodyFatPct, elapsedDays, remainingDays, totalDays };
+}
+
+/* ---------- RENDER ---------- */
+function render(){
+  const st = computeStats();
+  const todayIdx = Math.max(1, dayIndex(todayISO()));
+  const editDate = ui.editingDate || todayISO();
+  ensureDraftMeals(editDate);
+  const isToday = editDate === todayISO();
+  const morning = state.entries[editDate]?.morning || {};
+  const evening = state.entries[editDate]?.evening || {};
+  const todayMorning = state.entries[todayISO()]?.morning || {};
+  const todayEvening = state.entries[todayISO()]?.evening || {};
+
+  const R = 58;
+  const circumference = 2*Math.PI*R;
+  const offset = circumference * (1 - st.progressPct/100);
+
+  const mealTotal = ui.currentMeals.reduce((s,m)=>s+Number(m.kcal||0),0);
+
+  document.getElementById('app').innerHTML = `
+    <div class="hero">
+      <div class="hero-top">
+        <div class="hero-eyebrow">// VRAČEV GAJ · BANAT</div>
+        <button class="gear-btn" onclick="openSettings()">⚙</button>
+      </div>
+      ${ui.activeTab === 'home' ? `
+      <div class="ring-block">
+        <div class="ring-wrap">
+          <svg class="ring-svg" viewBox="0 0 132 132">
+            <circle cx="66" cy="66" r="${R}" stroke="#26242a" stroke-width="9" fill="none"/>
+            <circle cx="66" cy="66" r="${R}" stroke="url(#g1)" stroke-width="9" fill="none"
+              stroke-linecap="round" stroke-dasharray="${circumference}" stroke-dashoffset="${offset}"
+              transform="rotate(-90 66 66)"/>
+            <defs>
+              <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FF2E4D"/>
+                <stop offset="100%" stop-color="#39FF88"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <div class="ring-center">
+            <div class="day display">${Math.min(todayIdx, st.totalDays)}</div>
+            <div class="of mono">/ ${st.totalDays}</div>
+          </div>
+        </div>
+        <div class="ring-side">
+          <div class="metric"><div class="val mono">${st.progressPct.toFixed(0)}%</div><div class="lab">ka cilju</div></div>
+          <div class="metric"><div class="val mono">${st.remainingDays}</div><div class="lab">preostalo dana</div></div>
+        </div>
+      </div>` : ''}
+    </div>
+
+    <div class="section">
+      ${ui.activeTab === 'home' ? `
+      <div class="card">
+        <div class="card-title">Pregled etape</div>
+        <div class="stats-grid">
+          <div class="stat"><div class="val mono">${st.totalKm.toFixed(0)}</div><div class="lab">km pređeno</div></div>
+          <div class="stat"><div class="val mono">${st.treningDays}</div><div class="lab">dana treninga</div></div>
+          <div class="stat ${st.avgDeficit==null?'':(st.avgDeficit>=0?'green':'red')}">
+            <div class="val mono">${st.avgDeficit==null?'—':(st.avgDeficit>0?'+':'')+st.avgDeficit}</div>
+            <div class="lab">prosečan deficit</div>
+          </div>
+          <div class="stat green"><div class="val mono">${st.estFatLossKg.toFixed(1)} kg</div><div class="lab">procena sagorelog sala</div></div>
+        </div>
+
+        <div style="margin-top:14px;">
+          <div class="progress-goal">Napredak ka cilju (${st.goalFatLossKg.toFixed(1)} kg za ${st.totalDays} dana, do 1. septembra)</div>
+          <div class="progress-track"><div class="progress-fill" style="width:${st.progressPct}%"></div></div>
+          <div class="progress-pct">${st.progressPct.toFixed(0)}%</div>
+        </div>
+
+        <div class="body-est">
+          <div><div class="n mono">${st.currentWeight.toFixed(1)} kg</div><div class="l">procenjena težina</div></div>
+          <div style="text-align:right;"><div class="n mono">~${st.currentBodyFatPct.toFixed(1)}%</div><div class="l">procena % masti</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <span class="today-tag ${isToday?'':'editing-tag'}">${isToday ? 'Unos za danas' : 'Izmena — '+fmtDateShort(editDate)}</span>
+
+        <div class="form-row">
+          <label class="form-label">Km bajsa</label>
+          <input class="input" id="f_km" type="number" inputmode="decimal" placeholder="0"
+            value="${state.entries[editDate]?.km ?? ''}">
+        </div>
+        <div class="checkbox-row">
+          <input type="checkbox" id="f_trening" onchange="toggleTreningNote()" ${state.entries[editDate]?.trening ? 'checked' : ''}>
+          <label for="f_trening">Trening (bućice / šipke)</label>
+        </div>
+        <div id="treningNoteWrap" class="${state.entries[editDate]?.trening ? 'show':''}">
+          <input class="input" id="f_treningNote" type="text" placeholder="npr. potisak, čučnjevi, zgibovi"
+            value="${state.entries[editDate]?.treningNote ?? ''}">
+        </div>
+
+        <div class="form-label" style="margin-top:4px;">Obroci</div>
+        <div class="meal-list">
+          ${ui.currentMeals.length ? ui.currentMeals.map(m=>`
+            <div class="meal-chip">
+              <span class="mname">${m.name || 'obrok'}</span>
+              <span>
+                <span class="mkcal">${m.kcal} kcal</span>
+                <button onclick="removeMeal('${m.id}')">✕</button>
+              </span>
+            </div>
+          `).join('') : `<div class="empty-hint" style="padding:8px;">Nema unetih obroka</div>`}
+        </div>
+        <div class="row-add">
+          <input class="input" id="f_mealName" type="text" placeholder="giros, palačinka…">
+          <input class="input" id="f_mealKcal" type="number" inputmode="numeric" placeholder="kcal">
+          <button class="btn btn-add" onclick="addMeal()">+ Dodaj</button>
+        </div>
+        <div class="meal-total">Uneto danas: <b>${mealTotal}</b> kcal</div>
+
+        <div class="form-row">
+          <label class="form-label">Kcal potrošeno (Honor Health)</label>
+          <input class="input" id="f_burned" type="number" inputmode="numeric" placeholder="0"
+            value="${state.entries[editDate]?.kcalBurned ?? ''}">
+        </div>
+        <div class="form-row">
+          <label class="form-label">Težina (opciono, kg)</label>
+          <input class="input" id="f_weight" type="number" inputmode="decimal" step="0.1" placeholder="npr. 71.5"
+            value="${state.entries[editDate]?.weight ?? ''}">
+        </div>
+
+        <div class="form-row">
+          <label class="form-label">✎ Dnevnik — kako je prošao dan</label>
+          <textarea class="input journal-input" id="f_note" placeholder="raspoloženje, kako se osećaš, šta je bilo teško ili lako…">${state.entries[editDate]?.note ?? ''}</textarea>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="saveEntry('${editDate}')">Sačuvaj</button>
+          ${!isToday ? `<button class="btn btn-secondary" onclick="ui.editingDate=null; ui.currentMealsDate=null; render();">Otkaži</button>` : ''}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Istorija</div>
+        ${renderHistory()}
+      </div>
+      ` : ''}
+
+      ${ui.activeTab === 'routines' ? `
+      <div class="card">
+        <div class="card-title">☀️ Jutarnja lista</div>
+        ${MORNING_ITEMS.map(it=>`
+          <div class="morning-item">
+            <span class="morning-item-label">${it.icon} ${it.label}</span>
+            <input type="checkbox" id="m_${it.id}" onchange="toggleMorningItem('${it.id}', this.checked)" ${todayMorning[it.id] ? 'checked' : ''}>
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="card">
+        <div class="card-title">🌙 Večernja lista</div>
+        ${EVENING_ITEMS.map(it=>`
+          <div class="morning-item">
+            <span class="morning-item-label">${it.icon} ${it.label}</span>
+            <input type="checkbox" id="ev_${it.id}" onchange="toggleEveningItem('${it.id}', this.checked)" ${todayEvening[it.id] ? 'checked' : ''}>
+          </div>
+        `).join('')}
+      </div>
+      ` : ''}
+
+      ${ui.activeTab === 'exercises' ? `
+      <div class="card">
+        <div class="card-title">Vežbe po delovima tela</div>
+        ${renderExerciseList()}
+      </div>
+      ` : ''}
+    </div>
+
+    <div class="bottom-nav">
+      <button class="nav-btn ${ui.activeTab==='home'?'active':''}" onclick="ui.activeTab='home'; render();">
+        <span class="nav-icon">🏠</span>Početna
+      </button>
+      <button class="nav-btn ${ui.activeTab==='routines'?'active':''}" onclick="ui.activeTab='routines'; render();">
+        <span class="nav-icon">✅</span>Rutine
+      </button>
+      <button class="nav-btn ${ui.activeTab==='exercises'?'active':''}" onclick="ui.activeTab='exercises'; render();">
+        <span class="nav-icon">💪</span>Vežbe
+      </button>
+    </div>
+
+    <div class="modal-overlay ${ui.settingsOpen?'show':''}" onclick="if(event.target===this) closeSettings()">
+      <div class="modal">
+        <div class="modal-title">Podešavanja</div>
+        <div class="form-row">
+          <label class="form-label">Datum početka etape</label>
+          <input class="input" id="s_startDate" type="date" value="${state.settings.startDate}" oninput="previewTotalDays()">
+        </div>
+        <div class="form-row">
+          <label class="form-label">Trajanje etape</label>
+          <div class="input" id="totalDaysPreview" style="opacity:0.75;">${getTotalDays()} dana &nbsp;·&nbsp; do 1. septembra</div>
+        </div>
+        <div class="form-row">
+          <label class="form-label">Cilj deficita/dan</label>
+          <input class="input" id="s_dailyGoal" type="number" value="${state.settings.dailyGoal}">
+        </div>
+        <div class="row-2">
+          <div class="form-row"><label class="form-label">Početna težina (kg)</label>
+            <input class="input" id="s_startWeight" type="number" step="0.1" value="${state.settings.startWeight}"></div>
+          <div class="form-row"><label class="form-label">Početni % masti</label>
+            <input class="input" id="s_startBodyFat" type="number" step="0.1" value="${state.settings.startBodyFat}"></div>
+        </div>
+        <div class="btn-row" style="margin-top:6px;">
+          <button class="btn btn-primary" onclick="saveSettings()">Sačuvaj</button>
+          <button class="btn btn-secondary" onclick="closeSettings()">Zatvori</button>
+        </div>
+        <div style="margin-top:20px; border-top:1px solid var(--line); padding-top:16px;">
+          ${ui.confirmReset ? `
+            <div class="confirm-row"><span>Obrisati baš sve podatke? Ovo je trajno.</span></div>
+            <div class="btn-row" style="margin-top:8px;">
+              <button class="btn btn-danger" onclick="resetAll()">Da, obriši sve</button>
+              <button class="btn btn-secondary" onclick="ui.confirmReset=false; render();">Ne</button>
+            </div>
+          ` : `<button class="btn btn-secondary" onclick="ui.confirmReset=true; render();">Obriši sve podatke</button>`}
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  `;
+}
+
+function renderHistory(){
+  const dates = Object.keys(state.entries).sort((a,b)=> b<a?-1:1);
+  if(dates.length===0) return `<div class="empty-hint">Još nema unosa. Prvi dan te čeka 👇</div>`;
+  return dates.map(date=>{
+    const e = state.entries[date];
+    let dot = 'gray', netTxt = '—';
+    if(e.kcalBurned!=null && e.kcalIntake!=null && e.kcalBurned!=='' && e.kcalIntake!==''){
+      const net = Number(e.kcalBurned)-Number(e.kcalIntake);
+      dot = net>=0 ? 'green' : 'red';
+      netTxt = (net>0?'+':'')+net+' kcal';
+    }
+    const isPendingDelete = ui.pendingDelete === date;
+    const mealNames = (e.meals||[]).map(m=>m.name||'obrok').join(', ');
+    return `
+      <div class="marker">
+        <div class="marker-dot-wrap">
+          <div class="marker-dot ${dot==='gray'?'':dot}"></div>
+          <div class="marker-line"></div>
+        </div>
+        <div class="marker-body">
+          <div class="marker-date">Dan ${dayIndex(date)} · ${fmtDateShort(date)}</div>
+          <div class="marker-stats">
+            ${e.km ? e.km+' km · ' : ''}${e.trening ? 'trening ✓' : 'bez treninga'} · ${netTxt}
+            ${e.weight ? ' · '+e.weight+' kg' : ''}
+            ${e.morning ? ' · jutro '+MORNING_ITEMS.filter(it=>e.morning[it.id]).length+'/'+MORNING_ITEMS.length : ''}
+            ${e.evening ? ' · veče '+EVENING_ITEMS.filter(it=>e.evening[it.id]).length+'/'+EVENING_ITEMS.length : ''}
+          </div>
+          ${mealNames ? `<div class="marker-meals">${mealNames}</div>` : ''}
+          ${e.note ? `<div class="marker-note">„${e.note.length>90?e.note.slice(0,90)+'…':e.note}"</div>` : ''}
+          ${isPendingDelete ? `
+            <div class="confirm-row">
+              <span>Obriši ovaj dan?</span>
+              <div class="btn-row">
+                <button class="btn btn-danger" onclick="deleteEntry('${date}')">Da</button>
+                <button class="btn btn-secondary" onclick="ui.pendingDelete=null; render();">Ne</button>
+              </div>
+            </div>
+          ` : `
+            <div class="marker-actions">
+              <button onclick="ui.editingDate='${date}'; ui.currentMealsDate=null; render(); window.scrollTo(0,0);">izmeni</button>
+              <button onclick="ui.pendingDelete='${date}'; render();">obriši</button>
+            </div>
+          `}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function blankEntry(){
+  return { km:null, trening:false, treningNote:'', meals:[], kcalIntake:null, kcalBurned:null, weight:null, note:'', morning:{}, evening:{} };
+}
+
+async function toggleMorningItem(id, checked){
+  const date = todayISO();
+  if(!state.entries[date]) state.entries[date] = blankEntry();
+  if(!state.entries[date].morning) state.entries[date].morning = {};
+  state.entries[date].morning[id] = checked;
+  await saveState();
+}
+
+async function toggleEveningItem(id, checked){
+  const date = todayISO();
+  if(!state.entries[date]) state.entries[date] = blankEntry();
+  if(!state.entries[date].evening) state.entries[date].evening = {};
+  state.entries[date].evening[id] = checked;
+  await saveState();
+}
+
+function toggleTreningNote(){
+  const checked = document.getElementById('f_trening').checked;
+  document.getElementById('treningNoteWrap').classList.toggle('show', checked);
+}
+
+function addMeal(){
+  const name = document.getElementById('f_mealName').value.trim();
+  const kcal = Number(document.getElementById('f_mealKcal').value);
+  if(!kcal){ showToast('Unesi kcal za obrok'); return; }
+  ui.currentMeals.push({ id: uid(), name, kcal });
+  render();
+  const nameEl = document.getElementById('f_mealName');
+  if(nameEl) nameEl.focus();
+}
+function removeMeal(id){
+  ui.currentMeals = ui.currentMeals.filter(m=>m.id!==id);
+  render();
+}
+
+async function saveEntry(date){
+  const km = document.getElementById('f_km').value;
+  const trening = document.getElementById('f_trening').checked;
+  const treningNote = document.getElementById('f_treningNote').value;
+  const burned = document.getElementById('f_burned').value;
+  const weight = document.getElementById('f_weight').value;
+  const note = document.getElementById('f_note').value;
+  const meals = ui.currentMeals;
+  const kcalIntake = meals.reduce((s,m)=>s+Number(m.kcal||0),0);
+  const existing = state.entries[date] || {};
+
+  state.entries[date] = {
+    ...existing,
+    km: km === '' ? null : Number(km),
+    trening,
+    treningNote: treningNote || '',
+    meals,
+    kcalIntake: meals.length ? kcalIntake : null,
+    kcalBurned: burned === '' ? null : Number(burned),
+    weight: weight === '' ? null : Number(weight),
+    note: note || '',
+    morning: existing.morning || {},
+    evening: existing.evening || {}
+  };
+  ui.editingDate = null;
+  ui.currentMealsDate = null;
+  await saveState();
+  render();
+  showToast('Sačuvano ✓');
+}
+
+function deleteEntry(date){
+  delete state.entries[date];
+  ui.pendingDelete = null;
+  if(ui.currentMealsDate === date) ui.currentMealsDate = null;
+  saveState();
+  render();
+  showToast('Obrisano');
+}
+
+function openSettings(){ ui.settingsOpen = true; render(); }
+function closeSettings(){ ui.settingsOpen = false; ui.confirmReset = false; render(); }
+
+async function saveSettings(){
+  const startDate = document.getElementById('s_startDate').value;
+  const dailyGoal = Number(document.getElementById('s_dailyGoal').value) || 700;
+  const startWeight = Number(document.getElementById('s_startWeight').value) || 72;
+  const startBodyFat = Number(document.getElementById('s_startBodyFat').value) || 20;
+  state.settings = { startDate, dailyGoal, startWeight, startBodyFat };
+  ui.settingsOpen = false;
+  await saveState();
+  render();
+  showToast('Podešavanja sačuvana');
+}
+
+async function resetAll(){
+  state = defaultState();
+  ui = { settingsOpen:false, editingDate:null, pendingDelete:null, confirmReset:false, currentMeals:[], currentMealsDate:null, activeTab:'home' };
+  await saveState();
+  render();
+  showToast('Sve obrisano');
+}
+
+loadState();
+</script>
+</body>
+</html>
